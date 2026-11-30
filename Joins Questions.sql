@@ -133,18 +133,113 @@ on e.emp_id=total.cust_id
 where total.total_sum>=(select avg(amount) as avg_amount from orders);
 
 select * from orders o join orders p on o.cust_id=p.cust_id;
+select * from order_items;
+show tables;
 
--- CASE WHEN --
 
-select 
-case 
-when d.dept_name in ('Finance','IT')
-then 'Technical'
-when d.dept_name in ('Sales','HR')
-then 'Non-Technical' 
-else 'OTHER'
-end Dept_Category,sum(total_amount)
- from employees e right join orders d 
-on e.dept_id=d.dept_id;
+-- Using Orders, Employees, Customers, Order_Items, and Products, find each employee_name and their department along with the total net profit ((unit_price - cost_price) * quantity) generated from 'Delivered' orders 
+-- where the handling employee's city is different from the customer's city. Return only employees whose cross-city 
+ -- net profit exceeds 20000.
+select profit_table.employee_name,profit_table.department,sum(net_profit) from  (
+select employee_name,department,((p.price - p.cost_price) * oi.quantity) as net_profit from customers c
+ join orders o on c.customer_id=o.customer_id
+join order_items oi on o.order_id=oi.order_id 
+join products p on p.product_id=oi.product_id
+join employees e on o.employee_id=e.employee_id
+where o.order_status='delivered' and e.city!=c.city) profit_table
+group by profit_table.employee_name,profit_table.department
+having sum(net_profit)>20000; 
 
--- 
+
+select * from orders;
+
+select p.* from order_items oi join orders o on o.order_id=oi.order_id
+right join products p on oi.product_id=p.product_id
+join categories c on c.category_id=p.category_id
+where o.order_status!='Delivered';
+
+SELECT 
+    p.product_id,
+    p.product_name,
+    cat.category_name
+FROM Products p
+INNER JOIN Categories cat 
+    ON p.category_id = cat.category_id
+LEFT JOIN (
+    SELECT oi.product_id
+    FROM Order_Items oi
+    INNER JOIN Orders o 
+        ON oi.order_id = o.order_id
+    WHERE o.order_status = 'Delivered'
+) delivered_items 
+    ON p.product_id = delivered_items.product_id
+WHERE delivered_items.product_id IS NULL;
+
+select o.order_id, c.customer_name,p.product_name,p.price as catalog_price
+,oi.unit_price as  billed_price, pa.payment_status from customers c
+ join orders o on c.customer_id=o.customer_id
+join order_items oi on o.order_id=oi.order_id 
+join products p on p.product_id=oi.product_id
+join payments pa on pa.order_id=o.order_id
+where p.price!=oi.unit_price;
+
+
+select * from (
+select c.customer_id,c.customer_name,c.customer_type,
+count( distinct cat.category_name) as counting,sum(o.total_amount)  from customers c
+ join orders o on c.customer_id=o.customer_id
+join order_items oi on o.order_id=oi.order_id 
+join products p on p.product_id=oi.product_id
+join categories cat on cat.category_id=p.category_id
+where o.order_status='delivered'
+group by c.customer_id
+) count_sum where count_sum.counting>=2;
+
+select e.*,sum(o.total_amount) as total_pay from employees e
+ join orders o on o.employee_id=e.employee_id
+join payments p on p.order_id=o.order_id
+where department !='Sales' and o.order_status='delivered'
+and p.payment_status='paid'
+group by e.employee_id
+having total_pay>(select avg(total_amount) from orders 
+ where employee_id in (select employee_id from employees  where 
+ department='sales' and orders.order_status='delivered'));
+select * from payments;
+
+select avg(p.amount) from payments p join orders o on o.order_id=p.order_id
+join employees e on o.employee_id=e.employee_id
+WHERE e.department = 'Sales'
+          AND o.order_status = 'Delivered'
+          AND p.payment_status = 'Paid';
+          
+select * from payments;
+ 
+ SELECT 
+    e.employee_id,
+    e.employee_name,
+    e.department,
+    SUM(pay.amount) AS total_paid_amount
+FROM Employees e
+INNER JOIN Orders o 
+    ON e.employee_id = o.employee_id
+INNER JOIN Payments pay 
+    ON o.order_id = pay.order_id
+WHERE e.department <> 'Sales'
+  AND o.order_status = 'Delivered'
+  AND pay.payment_status = 'Paid'
+GROUP BY e.employee_id, e.employee_name, e.department
+HAVING SUM(pay.amount) > (
+    SELECT AVG(sales_emp_total)
+    FROM (
+        SELECT SUM(p2.amount) AS sales_emp_total
+        FROM Employees e2
+        INNER JOIN Orders o2 
+            ON e2.employee_id = o2.employee_id
+        INNER JOIN Payments p2 
+            ON o2.order_id = p2.order_id
+        WHERE e2.department = 'Sales'
+          AND o2.order_status = 'Delivered'
+          AND p2.payment_status = 'Paid'
+        GROUP BY e2.employee_id
+    ) sales_totals
+);
