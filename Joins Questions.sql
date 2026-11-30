@@ -136,13 +136,15 @@ select * from orders o join orders p on o.cust_id=p.cust_id;
 
 -- CASE WHEN --
 
-select e.*,d.dept_name,
+select 
 case 
 when d.dept_name in ('Finance','IT')
 then 'Technical'
 when d.dept_name in ('Sales','HR')
 then 'Non-Technical' 
 else 'OTHER'
-end as 'Dept_Category'
- from employees e right join department d 
+end Dept_Category,sum(total_amount)
+ from employees e right join orders d 
 on e.dept_id=d.dept_id;
+
+-- 
