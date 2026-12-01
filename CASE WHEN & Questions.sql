@@ -101,3 +101,5 @@ SELECT department ,count( CASE
 								END) as City_wise_count
 from employees group by department having City_wise_count>1;
 
+
+
