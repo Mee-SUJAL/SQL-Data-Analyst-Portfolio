@@ -52,8 +52,60 @@ select  customer_id from orders where employee_id in (select employee_id from em
 -- Using Products and Categories, write a query to list the product_id, product_name, and price of every
 -- product in the 'Home Appliances' category, alongside a fourth column showing the highest price within that same category.
 
-select product_id, product_name, price,(select max(price) from
-products group by category_id) products
-where category_id in (select category_id from categories
-where category_name='home appliances');
+select product_id, product_name, price,(
+select max(price) from products where category_id
+= (select category_id from categories where category_name
+='home appliances')) as maximum_price from products
+where category_id = (select category_id from categories where category_name
+='home appliances');
+
+select *,(select max(price) from products) from products;
+
+-- Average Customer Spend (FROM Derived Table Subquery)
+-- Using the Orders table, write a query with a subquery in the FROM clause to calculate the overall average total 
+-- spending per customer across 'Delivered' orders.
+
+select avg(avg_cust) from (
+select sum(total_amount) avg_cust from orders
+where order_status='delivered'
+group by customer_id) average;
+
+select avg(o.total_amount) from orders o join orders o2 
+on o.order_id=o2.order_id where o.order_status='delivered';
+
+-- Benchmark Customer Outperformers (HAVING Subquery)
+-- Using Orders and Customers, write a query to find the customer_id and total 'Delivered' spending of customers whose total 'Delivered' order amount is
+-- strictly greater than the total 'Delivered' order amount of 'Aman Sharma'.
+
+
+select * from customers where customer_id in (
+select customer_id from orders  where order_status='delivered'
+group by customer_id having sum(total_amount)>
+(select sum(total_amount) from orders where customer_id =
+(select customer_id from customers where customer_name= 'Aman Sharma')
+and order_status='delivered'));
+ 
+ select * from products;
+ 
+ -- Above-Average Category Pricing (Correlated WHERE Subquery)
+-- Using the Products table, write a correlated subquery to retrieve the product_id, product_name, category_id, and price of all products priced strictly higher than
+-- the average price of products within their own category.
+
+select product_id, product_name, category_id, price from products p 
+where price>(select avg(price) from products  where category_id=p.category_id) ;
+
+select category_id,avg(price) from products group by category_id;
+
+-- Verified Category Buyers (Correlated EXISTS Subquery)
+-- Using Customers, Orders, Order_Items, Products, and Categories, write a query using EXISTS to find the customer_id, customer_name, and city of customers who have purchased at least one product 
+-- from the 'Books' category in a 'Delivered' order.
+ 
+ select * from customers where customer_id in(
+ select customer_id from orders where order_id in (
+ select order_id from order_items where product_id in(
+select product_id from products where category_id in (
+select category_id from categories where category_name='books'))));
+ 
+ select * from orders;
+ 
  
