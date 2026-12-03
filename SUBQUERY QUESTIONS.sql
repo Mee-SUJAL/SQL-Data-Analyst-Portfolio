@@ -100,12 +100,50 @@ select category_id,avg(price) from products group by category_id;
 -- Using Customers, Orders, Order_Items, Products, and Categories, write a query using EXISTS to find the customer_id, customer_name, and city of customers who have purchased at least one product 
 -- from the 'Books' category in a 'Delivered' order.
  
- select * from customers where customer_id in(
+select * from customers where customer_id in(
  select customer_id from orders where order_id in (
  select order_id from order_items where product_id in(
 select product_id from products where category_id in (
-select category_id from categories where category_name='books'))));
+select category_id from categories where category_name='electronics')))
+group by customer_id having count(*)>1);
+
+-- CORRELATED QUERIES QUESTIONS --
+
+
+-- Using Products and Categories, write a correlated subquery to find the 2nd most expensive product in each category. Display category_name, product_id, product_name, and price. (Constraint: Do not use RANK(), DENSE_RANK(), ROW_NUMBER(), 
+-- LIMIT, or OFFSET—rely purely on row-by-row correlated counting.)
+select product_id, product_name,price,
+(select category_name from categories  where category_id=p.category_id)
+as Category_Name
+ from products p where
+ 1= (select count(price) from products where price>p.price and 
+category_id=p.category_id);
+
+select * from products p where category_id =
+(select category_id from categories where category_id=p.category_id)
+and 2>(select count(*) from products where price>p.price and
+ category_id=p.category_id);
+
+ select * from payments;
+ select category_id,max(price) from products group by category_id;
  
- select * from orders;
+ -- Payment Method Parity (Double NOT EXISTS / Relational Division)
+-- Using Customers, Orders, and Payments, write a correlated subquery to find the customer_id and customer_name of all customers (excluding 'Rahul Verma') who have used every payment_method
+-- on 'Delivered' orders that 'Rahul Verma' has used on his 'Delivered' orders.
+
+
+select * from customers where customer_id  in (select customer_id from orders 
+where order_id in (
+select order_id from payments where order_id in (select order_id from orders 
+where customer_id=(select customer_id from customers
+ where customer_name='Rahul Verma'))));
+ 
+-- Sequential Order Growth Audit (Predecessor Row Correlation)
+-- Using Customers and Orders, write a correlated subquery (without window functions) to
+-- find all 'Delivered' orders whose total_amount is strictly greater than the total_amount of that same customer's immediately preceding 'Delivered' order (ordered by order_date). Display order_id, customer_id, customer_name, order_date, and total_amount.
+
+select * from orders where order_status='delivered' and 
+total_amount>(select ;
+ 
  
  
