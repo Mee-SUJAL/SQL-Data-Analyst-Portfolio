@@ -93,3 +93,121 @@ WHERE salary >= 45000;
 SELECT *
 FROM employees
 WHERE age <= 25;
+
+-- SQL Basics: LIMIT and OFFSET – 10 Questions & Answers
+-- 1. What is LIMIT in SQL?
+-- Answer:
+
+-- LIMIT is used to restrict the number of rows returned by a SQL query.
+
+-- Example:
+
+
+-- sql
+SELECT * FROM employees
+LIMIT 5;
+-- Output: Returns only the first 5 records from the employees table.
+
+-- 2. What is OFFSET in SQL?
+-- Answer:
+
+-- OFFSET is used to skip a specific number of rows before returning the remaining records.
+
+-- Example:
+
+
+-- sql
+SELECT * FROM employees
+LIMIT 5 OFFSET 3;
+-- Output: Skips the first 3 records and returns the next 5 records.
+
+-- 3. How do you retrieve the first 10 records from a table?
+-- Answer:
+
+-- We can use the LIMIT clause to retrieve the first 10 records.
+
+
+-- sql
+SELECT * FROM employees
+LIMIT 10;
+-- 4. How do you skip the first 5 records and retrieve the next 10 records?
+-- Answer:
+
+-- We can combine LIMIT and OFFSET.
+
+
+-- sql
+SELECT * FROM employees
+LIMIT 10 OFFSET 5;
+-- Explanation:
+
+-- OFFSET 5 skips the first 5 records.
+-- LIMIT 10 retrieves the next 10 records.
+-- 5. What is the difference between LIMIT and OFFSET?
+-- Answer:
+
+
+-- LIMIT	OFFSET
+-- Restricts the number of rows returned.	Skips a specific number of rows.
+-- Controls how many rows to fetch.	Controls where to start fetching.
+-- Example: LIMIT 10	Example: OFFSET 5
+-- 6. How do you retrieve the second page of records using LIMIT and OFFSET?
+-- Answer:
+
+-- Assume each page contains 10 records.
+
+
+-- sql
+SELECT * FROM employees
+LIMIT 10 OFFSET 10;
+-- Explanation:
+
+-- First page: LIMIT 10 OFFSET 0
+-- Second page: LIMIT 10 OFFSET 10
+-- Third page: LIMIT 10 OFFSET 20
+-- 7. How do you retrieve the top 5 highest-paid employees?
+-- Answer:
+
+-- We can use ORDER BY with LIMIT.
+
+
+-- sql
+SELECT * FROM employees
+ORDER BY salary DESC
+LIMIT 5;
+-- Explanation:
+
+-- ORDER BY salary DESC sorts employees from highest to lowest salary.
+-- LIMIT 5 returns the top 5 highest-paid employees.
+-- 8. How do you retrieve the 5 lowest-paid employees?
+-- Answer:
+
+-- Use ORDER BY in ascending order with LIMIT.
+
+
+-- sql
+SELECT * FROM employees
+ORDER BY salary ASC
+LIMIT 5;
+-- Explanation: Returns the 5 employees with the lowest salaries.
+
+-- 9. Can we use LIMIT without OFFSET?
+-- Answer:
+
+-- Yes! OFFSET is optional. We can use LIMIT independently.
+
+
+-- sql
+SELECT * FROM employees
+LIMIT 3;
+-- Output: Returns only the first 3 records.
+
+-- 10. How do you retrieve records starting from the 11th row and ending at the 20th row?
+-- Answer:
+
+-- We can use LIMIT 10 and OFFSET 10.
+
+
+-- sql
+SELECT * FROM employees
+LIMIT 10 OFFSET 10;
