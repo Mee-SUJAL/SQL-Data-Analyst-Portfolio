@@ -355,3 +355,18 @@ SELECT
 FROM ranked_sales
 WHERE sales_rank = 1;
 -- Concept: GROUP BY, CTE, DENSE_RANK(), and PARTITION BY.
+
+-- ALIAS --
+-- It is a used to give temporary Name to a column --
+
+
+-- Question: 1 Find the Total Salary of Employees in each Department--
+select department,sum(salary) as Total_Salary from employees
+group by department; 
+-- Above query is using ALIAS to give temporary name to distinguish it between other columns --
+
+-- Question: 2 Find the Total Salary by Citywise --
+select city,sum(salary) as 'Total of Cities' from employees
+group by city; 
+
+-- You can also give it in (' ') to give space between your column name --
