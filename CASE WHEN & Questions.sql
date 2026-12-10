@@ -105,17 +105,14 @@ from employees group by department having City_wise_count>1;
 -- Using the Orders table, group by shipping_city and use CASE WHEN inside aggregate functions to display 
 -- each shipping_city, total_orders, delivered_orders, and cancelled_orders.
 
-select sum(case
-when shipping_city='Delhi'
-then total_amount
-else 0
-end) as total_sales
-from orders
-group by customer_id;
+select shipping_city,count(*) as total_order, count(case 
+																	when order_status='Delivered' then 1
+                                                                     else null end) as delivered_orders,
+													count(case 
+																	when order_status='Cancelled' then 1
+                                                                     else null end) as Cancelled_orders
+ from orders group by shipping_city order by total_order desc;
 
-select customer_id,count(*) from orders
-group by customer_id;
-select * from payments;
 
 -- Net Paid vs. Refunded Cashflow (SUM(CASE WHEN ...) Signed Aggregation)
 -- Using the Payments table, group by payment_method and use CASE WHEN inside SUM() to compute paid_amount (payment_status = 'Paid'), refunded_amount (payment_status = 'Refunded'), and net_collected_amount
@@ -237,4 +234,49 @@ from orders;
  from customers;
  select * from customers;
  
+ select (case 
+							when stock_quantity>50 then 'Healthy'
+                            when stock_quantity>=20 then 'Moderate'
+                            else 'Ciritical' end)  as stock_tier,
+				count( *) as product_count,
+                 sum(cost_price*stock_quantity) Inventory_Evaluation
+ from products group by stock_tier;
  
+select department,ROUND(avg(case 
+										when joining_date < '2022-01-01' then salary
+										end) ,2) as avg_senior_salary,
+                           ROUND( avg(case 
+										when joining_date >= '2022-01-01' then salary
+										end) ,2) as avg_newer_salary
+from employees group by department;
+
+select c.category_name,count( case 
+															when price >= 10000 then price
+                                                            end) as high_ticketing_items,
+											count( case 
+															when price <10000 then price
+                                                            end) as standard_ticketing,
+											(round(avg(p.price-p.cost_price),2)) avg_profit_margin
+ from products p join categories c on p.category_id=c.category_id
+ group by c.category_name;
+
+select c.customer_id, c.customer_name,
+SUM( CASE WHEN p.payment_method='UPI' then amount end) as upi_spend,
+SUM( CASE WHEN p.payment_method='credit card' then amount end) as credit_card_spend,
+SUM( CASE WHEN p.payment_method='cash' then amount end) as cash_spend,
+SUM( CASE WHEN p.payment_method='debit card' then amount end) as debit_card_spend
+from customers c join orders o on c.customer_id=o.customer_id join 
+payments p on p.order_id=o.order_id
+group by c.customer_id, c.customer_name having 
+upi_spend>70000 or credit_card_spend>70000 or cash_spend>70000
+or debit_card_spend>70000;
+
+select payment_method,sum(amount),sum(case 
+when payment_method='Cash' then amount end) as cash_payment
+ from payments
+where payment_method!='Cash'
+group by payment_method;
+
+
+
+
