@@ -154,8 +154,11 @@ p.product_name,
 c.category_name,
 p.price;
 
-select *
- from orders where order_date between '2025-01-01' and '2025-02-28' and order_status='Delivered';
+select count(case when order_date between '2025-01-01' and '2025-01-30' 
+then 1 end) jan ,
+count(case when order_date between '2025-02-01' and '2025-02-28' 
+then 1 end) feb
+ from orders where order_status='Delivered';
 
 select * from (
 select p.product_id,p.product_name,sum(o.total_amount) as net_revenue,(sum(o.total_amount)/(select sum(total_amount) from orders))*100 as percent
@@ -198,3 +201,62 @@ select payment_method,sum(amount)
 select * from products p where p.price>(select avg(price) from products where category_id=p.category_id);
 select * from customers c where c.customer_id in (select customer_id from payments where payment_status='paid'
  group by customer_id having count(customer_id)>1);
+ 
+ select (case when total_amount>50000 then 'High'
+						when total_amount>5000 then 'Mid'
+                        else 'Low' end ) as price_bucket,
+				count(case when total_amount>50000 then 1
+						when total_amount>5000 then 1
+                        else 1 end) as Orders,
+				sum(case when total_amount>50000 then total_amount
+						when total_amount>5000 then total_amount
+                        else total_amount end) as revenue
+from orders where order_status='delivered'
+group by price_bucket;
+
+select employee_name,count(employee_name) total_delivered_orders,
+sum(datediff(order_date,joining_date)) 'diff. b/w Joining and Orders',
+sum(total_amount) revenue
+ from employees e join orders o on o.employee_id=e.employee_id
+ where department='sales' 
+ group by employee_name;
+
+select count(same_city.employee_id),count(cross_city.employee_id) from (
+select e.employee_id,e.employee_name,e.city,o.shipping_city
+ from employees e join orders o on o.employee_id=e.employee_id
+ where o.order_status='Delivered' and e.city=o.shipping_city) as same_city
+ join (select e.employee_id,e.employee_name,e.city,o.shipping_city
+ from employees e join orders o on o.employee_id=e.employee_id
+ where o.order_status='Delivered' and e.city!=o.shipping_city) cross_city 
+ on same_city.employee_id=cross_city.employee_id;
+ 
+ select c.customer_id,c.customer_name,sum(case
+								when c.signup_date between '2024-01-01' and '2024-06-30'
+                                then o.total_amount end) as H1_2024_Total,
+			sum(case
+							when c.signup_date between '2024-06-30' and '2024-12-31'
+							then o.total_amount end) as H2_2024_Total,
+			avg(case
+							when c.signup_date between '2024-06-30' and '2024-12-31'
+							then o.total_amount end) as H2_2024_Avg,
+			avg(case
+							when c.signup_date between '2024-06-30' and '2024-12-31'
+							then o.total_amount end) as H2_2024
+ from customers c join orders o on o.customer_id=c.customer_id
+ group by c.customer_id order by sum(o.total_amount) desc;
+ select * from products;
+ 
+ select c.customer_id,sum(o.total_amount) as net_rev,
+ (sum(o.total_amount)/( select sum(total_amount) from orders))*100 as percentage
+ from orders o join customers c on c.customer_id=o.customer_id
+ group by c.customer_id order by net_rev desc limit 5;
+ 
+ select c.category_name,sum(p.stock_quantity) stock_in_hand,sum(oi.quantity) as orders,
+ sum(o.total_amount),round((sum(oi.quantity)/sum(p.stock_quantity)),3)*100 as used_percent
+ from orders o join order_items oi on oi.order_id=o.order_id join products p on p.product_id=oi.product_id
+ join categories c on c.category_id=p.category_id
+ where o.order_status='delivered' group by c.category_name;
+ 
+ select c.category_id,sum(oi.quantity),sum(c.stock_quantity),(sum(oi.quantity)/sum(c.stock_quantity))*100
+ from order_items oi join products c on c.product_id=oi.product_id
+ group by c.category_id;
