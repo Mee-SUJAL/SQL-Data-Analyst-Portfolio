@@ -361,12 +361,89 @@ WHERE sales_rank = 1;
 
 
 -- Question: 1 Find the Total Salary of Employees in each Department--
-select department,sum(salary) as Total_Salary from employees
-group by department; 
+SELECT 
+    department, SUM(salary) AS Total_Salary
+FROM
+    employees
+GROUP BY department; 
 -- Above query is using ALIAS to give temporary name to distinguish it between other columns --
 
 -- Question: 2 Find the Total Salary by Citywise --
-select city,sum(salary) as 'Total of Cities' from employees
-group by city; 
+SELECT 
+    city, SUM(salary) AS 'Total of Cities'
+FROM
+    employees
+GROUP BY city; 
 
 -- You can also give it in (' ') to give space between your column name --
+
+-- UPDATE FUNCTION --
+
+-- UPDATE modifies existing records.
+-- SET specifies the columns and new values.
+-- WHERE specifies which records should be updated.
+-- Multiple columns can be updated in a single query.
+
+-- Questions & Answers
+-- Q1. Update Rahul's salary to 35,000.
+-- Answer:
+
+
+-- sql
+UPDATE Employees
+SET salary = 35000
+WHERE emp_id = 1;
+
+-- Q2. Change Priya's city from Mumbai to Delhi.
+-- Answer:
+
+
+-- sql
+UPDATE Employees
+SET city = 'Delhi'
+WHERE emp_id = 2;
+-- Q3. Increase the salary of all IT department employees by 5,000.
+-- Answer:
+
+
+-- sql
+UPDATE Employees
+SET salary = salary + 5000
+WHERE department = 'IT';
+-- Q4. Change the department of employee Amit from Finance to IT.
+-- Answer:
+
+
+-- sql
+UPDATE Employees
+SET department = 'IT'
+WHERE emp_name = 'Amit';
+-- Q5. Increase the salary of all HR employees by 10%.
+-- Answer:
+
+
+-- sql
+UPDATE Employees
+SET salary = salary * 1.10
+WHERE department = 'HR';
+
+-- Q6. Update the city to Bangalore for all employees whose salary is greater than 30,000.
+-- Answer:
+
+
+-- sql
+UPDATE Employees
+SET city = 'Bangalore'
+WHERE salary > 30000;
+
+-- Q7. Update both the salary and department of employee Karan. Set salary to 32,000 and department to Marketing.
+-- Answer:
+
+
+-- sql
+UPDATE Employees
+SET salary = 32000,
+    department = 'Marketing'
+WHERE emp_id = 5;
+
+-- IMPORTANT: Always use the WHERE clause when you want to update specific records. Without it, all rows in the table will be updated.
