@@ -447,3 +447,235 @@ SET salary = 32000,
 WHERE emp_id = 5;
 
 -- IMPORTANT: Always use the WHERE clause when you want to update specific records. Without it, all rows in the table will be updated.
+
+
+/*
+===========================================================
+SQL FUNDAMENTALS: ALTER TABLE
+===========================================================
+
+Topic       : ALTER TABLE
+Level       : Beginner
+Questions   : 10
+
+Description:
+This practice set focuses on modifying existing table
+structures using the SQL ALTER TABLE command.
+
+Instructions:
+1. Read each question carefully.
+2. Write and execute the SQL query.
+3. Observe how the table structure changes.
+4. Use DESCRIBE table_name to verify your changes.
+
+===========================================================
+*/
+
+-- ---------------------------------------------------------
+-- QUESTION 1: ADD A NEW COLUMN
+-- ---------------------------------------------------------
+/*
+Task:
+You have an existing table named employees with the
+following columns:
+
+employee_id, employee_name, salary
+
+Add a new column named email that can store up to
+100 characters.
+
+Objective:
+Understand how to add a new column to an existing table.
+*/
+
+ALTER TABLE employees
+ADD email VARCHAR(100);
+
+
+-- ---------------------------------------------------------
+-- QUESTION 2: ADD MULTIPLE COLUMNS
+-- ---------------------------------------------------------
+/*
+Task:
+The employees table needs additional employee information.
+
+Add the following two columns:
+1. phone_number (VARCHAR, 15 characters)
+2. date_of_birth (DATE)
+
+Objective:
+Learn how to add multiple columns using ALTER TABLE.
+*/
+
+ALTER TABLE employees
+ADD phone_number VARCHAR(15),
+ADD date_of_birth DATE;
+
+
+-- ---------------------------------------------------------
+-- QUESTION 3: MODIFY AN EXISTING COLUMN
+-- ---------------------------------------------------------
+/*
+Task:
+The salary column in the employees table currently
+supports DECIMAL(8,2).
+
+Modify the salary column to DECIMAL(12,2) so that
+it can store larger salary values.
+
+Objective:
+Understand how to change the data type or size
+of an existing column.
+
+Note:
+The syntax below is for MySQL.
+*/
+
+ALTER TABLE employees
+MODIFY COLUMN salary DECIMAL(12,2);
+
+
+-- ---------------------------------------------------------
+-- QUESTION 4: RENAME AN EXISTING COLUMN
+-- ---------------------------------------------------------
+/*
+Task:
+The column employee_name needs to be renamed to
+full_name for better clarity.
+
+Rename the existing column without deleting its data.
+
+Objective:
+Learn how to rename an existing column.
+
+Note:
+The syntax below is for MySQL 8.0+.
+*/
+
+ALTER TABLE employees
+RENAME COLUMN employee_name TO full_name;
+
+
+-- ---------------------------------------------------------
+-- QUESTION 5: ADD A DEFAULT VALUE
+-- ---------------------------------------------------------
+/*
+Task:
+Add a new column named country to the employees table.
+
+Set its default value to 'India'.
+
+Objective:
+Understand how to add a column with a DEFAULT value.
+*/
+
+ALTER TABLE employees
+ADD country VARCHAR(50) DEFAULT 'India';
+
+
+-- ---------------------------------------------------------
+-- QUESTION 6: ADD A NOT NULL CONSTRAINT
+-- ---------------------------------------------------------
+/*
+Task:
+The email column should not accept NULL values.
+
+Modify the email column so that every employee
+must have an email address.
+
+Objective:
+Understand how to apply the NOT NULL constraint
+to an existing column.
+
+Note:
+Existing NULL values must be handled before
+applying this constraint.
+*/
+
+ALTER TABLE employees
+MODIFY COLUMN email VARCHAR(100) NOT NULL;
+
+
+-- ---------------------------------------------------------
+-- QUESTION 7: ADD A UNIQUE CONSTRAINT
+-- ---------------------------------------------------------
+/*
+Task:
+Every employee must have a unique email address.
+
+Add a UNIQUE constraint to the email column.
+
+Objective:
+Understand how to enforce uniqueness in a column.
+*/
+
+ALTER TABLE employees
+ADD CONSTRAINT unique_employee_email UNIQUE (email);
+
+
+-- ---------------------------------------------------------
+-- QUESTION 8: DROP AN EXISTING COLUMN
+-- ---------------------------------------------------------
+/*
+Task:
+The phone_number column is no longer required
+in the employees table.
+
+Remove the phone_number column permanently.
+
+Objective:
+Understand how to delete an existing column
+using ALTER TABLE.
+
+Warning:
+Dropping a column also removes the data stored in it.
+*/
+
+ALTER TABLE employees
+DROP COLUMN phone_number;
+
+
+-- ---------------------------------------------------------
+-- QUESTION 9: RENAME AN EXISTING TABLE
+-- ---------------------------------------------------------
+/*
+Task:
+The employees table needs to be renamed to
+company_employees.
+
+Rename the table without recreating it.
+
+Objective:
+Learn how to change the name of an existing table.
+*/
+
+ALTER TABLE employees
+RENAME TO company_employees;
+
+
+-- ---------------------------------------------------------
+-- QUESTION 10: ADD A CHECK CONSTRAINT
+-- ---------------------------------------------------------
+/*
+Task:
+The salary of an employee must always be greater
+than zero.
+
+Add a CHECK constraint to ensure that the salary
+column only accepts positive values.
+
+Objective:
+Understand how CHECK constraints enforce
+data validation rules.
+
+Note:
+This example uses MySQL 8.0.16+.
+*/
+
+ALTER TABLE company_employees
+ADD CONSTRAINT check_positive_salary CHECK (salary > 0);
+
+
+-- ---------------------------------------------------------
+-- END OF ALTER TABLE PRACTICE
+-- ---------------------------------------------------------
