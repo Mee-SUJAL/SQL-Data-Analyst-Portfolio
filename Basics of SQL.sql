@@ -679,3 +679,95 @@ ADD CONSTRAINT check_positive_salary CHECK (salary > 0);
 -- ---------------------------------------------------------
 -- END OF ALTER TABLE PRACTICE
 -- ---------------------------------------------------------
+
+-- =====================================================
+-- SQL DELETE COMMAND - PRACTICE QUESTIONS
+-- =====================================================
+
+
+-- Q1. Delete an employee whose EmployeeID is 105.
+-- Explanation: The DELETE command removes the employee
+-- whose EmployeeID matches the specified value.
+
+DELETE FROM Employees
+WHERE EmployeeID = 105;
+
+
+-- Q2. Delete all employees working in the IT department.
+-- Explanation: The WHERE clause filters employees
+-- belonging to the IT department.
+
+DELETE FROM Employees
+WHERE Department = 'IT';
+
+
+-- Q3. Delete employees whose salary is below 25000.
+-- Explanation: The less-than (<) operator identifies
+-- employees earning less than 25000.
+
+DELETE FROM Employees
+WHERE Salary < 25000;
+
+
+-- Q4. Delete employees who belong to the city of Mumbai.
+-- Explanation: Deletes all employee records where
+-- the City column contains Mumbai.
+
+DELETE FROM Employees
+WHERE City = 'Mumbai';
+
+
+-- Q5. Delete employees whose age is greater than 60.
+-- Explanation: The greater-than (>) operator selects
+-- employees whose age exceeds 60.
+
+DELETE FROM Employees
+WHERE Age > 60;
+
+
+-- Q6. Delete employees who have not received any commission.
+-- Explanation: IS NULL checks for missing commission
+-- values in the Commission column.
+
+DELETE FROM Employees
+WHERE Commission IS NULL;
+
+
+-- Q7. Delete employees whose salary is between 30000 and 50000.
+-- Explanation: The BETWEEN operator selects employees
+-- whose salary falls within the specified range,
+-- including both boundary values.
+
+DELETE FROM Employees
+WHERE Salary BETWEEN 30000 AND 50000;
+
+
+-- Q8. Delete employees working in either HR or Finance.
+-- Explanation: The IN operator checks whether the
+-- Department value matches any value in the given list.
+
+DELETE FROM Employees
+WHERE Department IN ('HR', 'Finance');
+
+
+-- Q9. Delete employees whose names start with the letter 'S'.
+-- Explanation: The LIKE operator with 'S%' matches
+-- employee names beginning with the letter S.
+
+DELETE FROM Employees
+WHERE EmployeeName LIKE 'S%';
+
+
+-- Q10. Delete employees who belong to the Sales department
+-- and have a salary greater than 40000.
+-- Explanation: The AND operator ensures that both
+-- conditions must be satisfied before deleting a record.
+
+DELETE FROM Employees
+WHERE Department = 'Sales'
+AND Salary > 40000;
+
+
+-- =====================================================
+-- END OF SQL DELETE COMMAND PRACTICE QUESTIONS
+-- =====================================================
