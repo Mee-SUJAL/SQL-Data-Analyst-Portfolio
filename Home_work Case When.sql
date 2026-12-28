@@ -90,7 +90,8 @@ select round(sum(case
                         end),2) as NonExpress_revenue
  from syeccom_orders;
  
- 
+-- Calculate the total quantity sold through each payment category: UPI and Wallet fi Digital Payment;
+-- Credit Card and Debit Card fi Card Payment; Net Banking and COD fi Other Payment.
  select payment.payment_category,round(sum(payment.order_price),2) from (
  select *, (case 
 						when transaction_type='UPI' or transaction_type='Wallet' then 'Digital Payment'
@@ -99,29 +100,36 @@ select round(sum(case
                         end ) as payment_category
  from syeccom_orders) payment group by payment.payment_category;
  
+ -- Calculate the number of same-day and delayed transactions for each shipping method using CASE
+-- WHEN and GROUP BY.
  select cat.category,count(cat.order_price) from (
  select *,(case 
 						when order_date=transaction_date then 'Same Day Payment'
                         else 'Delayed Transactions' end ) as category
  from syeccom_orders) cat group by cat.category;
  
+  -- Calculate the number of same-day and delayed transactions for each shipping method using CASE
+-- WHEN and GROUP BY.
   select count(case
-							when cat.category='Same Day Payment' then 1 
+							when cat.category='Same Day Payment' then cat.category
                             end) as same_day_counting,
 				count( case 
-								when cat.category='Delayed transactions' then 1 end) as Delayed_Counting
+								when cat.category='Delayed transactions' then cat.category end) as Delayed_Counting
 from (
  select *,(case 
 						when order_date=transaction_date then 'Same Day Payment'
                         else 'Delayed Transactions' end ) as category
  from syeccom_orders) cat group by cat.category;
  
+ -- Calculate the average order price for each payment method using CASE WHEN.
  select avg(case when transaction_type='Debit Card' then order_price end) debit,
  avg(case when transaction_type='UPI' then order_price end) UPI,
  avg(case when transaction_type='Credit Card' then order_price end) Credit,
  avg(case when transaction_type='COD' then order_price end) COD
  from syeccom_orders;
  
+-- Find total spending for each customer and categorize customers: above 25000 fi 'Platinum Customer';
+-- above 15000 fi 'Gold Customer'; above 5000 fi 'Silver Customer'; otherwise fi 'Bronze Customer'.
  select *, (case 
 					when spent.total_spending>25000 then 'Platinum Customer'
                     when spent.total_spending>15000 then 'Gold Customer'
@@ -132,6 +140,8 @@ select *,(select round(sum(order_price),2)
  from syeccom_orders where customer_id=s.customer_id) as Total_Spending
  from syeccom_orders s) spent;
  
+ -- Find total spending for each customer and categorize customers: above 25000 fi 'Platinum Customer';
+-- above 15000 fi 'Gold Customer'; above 5000 fi 'Silver Customer'; otherwise fi 'Bronze Customer'.
   select *, (case 
 					when (select round(sum(order_price),2)
 					from syeccom_orders where customer_id=s.customer_id)>25000 then 'Platinum Customer'
@@ -143,7 +153,8 @@ select *,(select round(sum(order_price),2)
                     end) as customer_type
  from syeccom_orders s;
  
- 
+ -- Find total orders for each shipping method and classify shipping popularity: more than 10 orders fi
+-- 'Popular'; 5–10 orders fi 'Moderate'; below 5 orders fi 'Less Popular'
  select *,(case
 					when orders.total_orders>20 then 'Popular'
                     when orders.total_orders>=10 then 'Moderate'
@@ -153,20 +164,19 @@ select *,(select round(sum(order_price),2)
 shippment=s.shippment) as Total_orders
  from syeccom_orders s) orders;
  
- select *, ((select count(order_id) 
- from syeccom_orders where transaction_type ='COD')/
- (select count(order_id) from syeccom_orders))*100 percent
- from syeccom_orders;
  
  select *, datediff(transaction_date,order_date), case when datediff(transaction_date,order_date) =0 then "no delay " 
  when datediff(transaction_date,order_date) between 1 and 3 then "short delay" else "long delay" end as transaction_category from syeccom_orders;
  
+-- Calculate monthly revenue and classify each month: above 50000 fi 'Excellent Month'; above 30000 fi
+-- 'Good Month'; otherwise fi 'Average Month'.
  select *, (case when allrows.total>50000 then 'Excellent Month'
 					when allrows.total>30000 then 'Good Month'
 					else 'Average Month' end) as month_category from (
  select *,(select round(sum(order_price),2) from syeccom_orders where monthname(order_date) =months.mon) as total from (
  select *, monthname(order_date) as mon from syeccom_orders) months) allrows;
  
+ -- ADDED EXPRESS AND NON-EXPRESS REVENUE ALSO
   select monthname(order_date) as mon ,sum(order_price),round(sum(case 
 						when shippment='Express' then order_price 
                         end),2) as Express_revenue,
@@ -177,6 +187,8 @@ shippment=s.shippment) as Total_orders
   
   select * from syeccom_orders;
   
+ -- Calculate the percentage of COD orders out of total orders and classify COD dependency: above 30%
+-- fi 'High Dependency'; 15–30% fi 'Moderate Dependency'; below 15% fi 'Low Dependency'.
   select *,case when cod.cod_percent<15 then 'Low Dependency' end as dependency from (
   select count(case when transaction_type='cod' then transaction_type end) as cod_status ,
    count(case when transaction_type='cod' then transaction_type end)/count(*)*100 as cod_percent
