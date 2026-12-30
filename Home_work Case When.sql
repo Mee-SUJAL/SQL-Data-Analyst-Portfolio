@@ -107,6 +107,7 @@ select round(sum(case
 						when order_date=transaction_date then 'Same Day Payment'
                         else 'Delayed Transactions' end ) as category
  from syeccom_orders) cat group by cat.category;
+ select * from syeccom_orders;
  
   -- Calculate the number of same-day and delayed transactions for each shipping method using CASE
 -- WHEN and GROUP BY.
@@ -204,3 +205,13 @@ shippment=s.shippment) as Total_orders
   count(case when transaction_type='net banking' then transaction_type end) as netbanking_status  
   from syeccom_orders) transaction_statuses;
   
+  -- 1.Create Order_Category based on order_price: below 500 = 
+  -- 'Low Value'; 500–2,000 = 'Medium Value'; 2,001–5,000 = 'High Value'; above 5,000 = 'Premium Order'.
+select case when order_price>5000 then order_price end as premium,
+				case when order_price>2000 then order_price end as High,
+                 case  when order_price>500 then order_price end as Medium_
+from syeccom_orders;
+
+-- 6.Classify each order based on order_price: above 10,000 = 'VIP Order'; 5,000–10,000 =
+-- 'Premium Customer Order'; below 5,000 = 'Regular Order'.
+select order_price from syeccom_orders;
